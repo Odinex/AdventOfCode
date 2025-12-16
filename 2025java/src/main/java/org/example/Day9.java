@@ -14,6 +14,8 @@ public class Day9 {
     private static final int MAX = 99;
     private static final int HUND = 100;
 
+    private static Map memo = new HashMap();
+
     public void executeFirst(String name) throws IOException {
         try (InputStream resource = this.getClass().getResourceAsStream(name)) {
             assert resource != null;
@@ -24,6 +26,8 @@ public class Day9 {
                 String[] split = line.split(",");
                 points.add(new Point(Integer.parseInt(split[0]),Integer.parseInt(split[1])));
             }
+
+
             int maxArea = Integer.MIN_VALUE;
             for(int i =0; i < points.size()-1; i++){
                 Point p1 = points.get(i);
@@ -161,17 +165,17 @@ public class Day9 {
                         isLine = true;
                     }
                     if(!isLine) {
+                        int countRight = 0;
+                        int countLeft = 0;
 
-                        if (isInsideRect) {
-                            for (int s = j + 1; s < filled.size(); s++) {
+                        for (int s = j + 1; s < filled.size(); s++) {
 
-                                Point point = filled.get(s);
-                                if (point.x > p2.x) {
-                                    isInsideRect = false;
-                                    break;
-                                }
-
+                            Point point = filled.get(s);
+                            if (point.x > p2.x) {
+                                isInsideRect = false;
+                                break;
                             }
+
                         }
                     }
                     if (isInsideRect) {
@@ -183,8 +187,6 @@ public class Day9 {
                 }
             }
             System.out.println("executeSecond " + maxArea);
-
-
         }
     }
 
