@@ -9,8 +9,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Random;
-import java.util.stream.IntStream;
 
 public class Day10 {
 
@@ -53,34 +51,14 @@ public class Day10 {
                 }
                 String turnedOffLights = turnedOffLightsBuilder.toString();
 
-                List<List<Integer>> arrayOfCombinations = new ArrayList<>();
 
-                for (int l = 0; l < lightIndexGroups.size(); l++) {
-                    arrayOfCombinations.add(new ArrayList<>());
-                }
-                while (arrayOfCombinations.get(lightIndexGroups.size() - 1).size() < 15) {
-                    for (int y = 0; y < lightIndexGroups.size(); y++) {
-                        for (List<Integer> combo : arrayOfCombinations) {
-                            if (combo.isEmpty() || combo.get(combo.size() - 1) != y) {
-                                combo.add(y);
-                            }
-                        }
-
-                    }
-                }
                 int minTries = 15;
+                int tryCount = 0;
 
-                for (List<Integer> combo : arrayOfCombinations) {
-                    String init = String.copyValueOf(turnedOffLights.toCharArray());
-                    for (int j = 0; j < combo.size() || j < minTries; j++) {
-                        int a = combo.get(j);
-                        String s = clickButton(lightIndexGroups.get(a), init);
-                        if (s.equals(lights)) {
-                            minTries = j;
-                        }
-                    }
-                }
-                buttonPresses.add((long) minTries);
+                String init = String.copyValueOf(turnedOffLights.toCharArray());
+                tryCount  = clickButton(lightIndexGroups, init, 0, lights,null);
+
+                buttonPresses.add((long) tryCount);
             }
             System.out.println("executeFirst " + buttonPresses.stream().reduce(Long::sum));
 
@@ -89,17 +67,51 @@ public class Day10 {
 
     }
 
-    public String clickButton(List<Integer> indexGroup, String initial) {
+    public int clickButton(List<List<Integer>> indexGroup, String initial, int tryCount, String lights, Integer lastGroupIndex) {
         char[] charArray = initial.toCharArray();
-        for (int i : indexGroup) {
-            char c = charArray[i];
-            if (c == '.') {
-                c = '#';
+        int isSuccessTry = Integer.MAX_VALUE;
+        for (int j = 0; j < indexGroup.size(); j++) {
+            if(lastGroupIndex != null) {
+                if(lastGroupIndex == j) {
+                    continue;
+                }
+            }
+            List<Integer> g = indexGroup.get(j);
+            for (int i : g) {
+                char c = charArray[i];
+                if (c == '.') {
+                    c = '#';
+                } else {
+                    c = '.';
+                }
+                charArray[i] = c;
+            }
+            String result = String.valueOf(charArray);
+            if (!result.equals(lights)) {
+                if(tryCount > 5 ) {
+                    return -1;
+                }
+                int resultCount = clickButton(indexGroup, result, tryCount + 1, lights, j);
+                if(resultCount == -1) {
+                    continue;
+                } else {
+                    tryCount = resultCount;
+                    if(tryCount < isSuccessTry) {
+                        isSuccessTry = tryCount;
+                    }
+                }
+
             } else {
-                c = '.';
+                if(tryCount < isSuccessTry) {
+                    isSuccessTry = tryCount;
+                }
             }
         }
-        return Arrays.toString(charArray);
+        if(isSuccessTry != Integer.MAX_VALUE) {
+            return isSuccessTry;
+        } else {
+            return -1;
+        }
 
     }
 
