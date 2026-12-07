@@ -1,3 +1,8 @@
+import java.util.Collections
+
+val transformRegex = Regex("\\d+->\\d+")
+val multiplyRegex = Regex("\\*\\d+")
+val divideRegex = Regex("/\\d+")
 fun main() {
     val name = "Kotlin"
 
@@ -20,6 +25,7 @@ fun main() {
         val map = mutableMapOf<Int, String>()
         allButtons.filter { b->  isNumeric(b) ||
                 Regex("\\d+->\\d+").containsMatchIn(b) && b.split("->")[0] == "0" }.forEach { first ->
+
             allButtons.forEach { second ->
                 allButtons.forEach { third ->
 
@@ -48,15 +54,34 @@ fun main() {
                 }
             }
         }
-        map.toSortedMap().forEach {
-            println(it.toString())
-        }
+        val moreNumbers = mutableSetOf(0)
+
+        calc(0, moreNumbers, allButtons)
+
         println(allNumbers.sum())
+        println(moreNumbers.sorted().toString())
+        println(moreNumbers.sum())
 // 16053 is too low
     }
 
 }
+fun calc(current: Int, set: MutableSet<Int>, allButtons: Set<String>) {
 
+    allButtons.forEach { b ->
+        val calculatedValue = calculateValue(b, current)
+        if(calculatedValue < 10000) {
+            if(!set.contains(calculatedValue)) {
+                set.add(calculatedValue)
+                calc(calculatedValue, set, allButtons)
+            }
+        } else {
+
+        }
+        // 43671580 too low
+    }
+
+
+}
 fun isNumeric(str: String): Boolean = str
     .removePrefix("-")
     .removePrefix("+")
@@ -64,18 +89,18 @@ fun isNumeric(str: String): Boolean = str
 
 private fun calculateValue(currentInput: String, current: Int): Int {
     var current1 = current
-    if (Regex("\\d+->\\d+").containsMatchIn(currentInput)) {
+    if (transformRegex.containsMatchIn(currentInput)) {
         val split = currentInput.split("->")
         current1 = replace(current1, split[0], split[1]).toInt()
-    } else if (Regex("\\*\\d+").containsMatchIn(currentInput)) {
+    } else if (multiplyRegex.containsMatchIn(currentInput)) {
         current1 = multiply(current1, currentInput.substringAfter("*"))
-    } else if (Regex("/\\d+").containsMatchIn(currentInput)) {
+    } else if (divideRegex.containsMatchIn(currentInput)) {
         current1 = divide(current1, currentInput.substringAfter("/").toInt())
     } else if (currentInput.contains("oct")) {
         current1 = turnIntoOctal(current1).toInt()
     } else if (currentInput.contains("bksp")) {
         current1 = removeRightmostDigit(current1)
-    } else if (Regex("\\d+").containsMatchIn(currentInput)) {
+    } else if (isNumeric(currentInput)) {
         current1 = push(current1.toString(), currentInput).toInt()
     }
     return current1
